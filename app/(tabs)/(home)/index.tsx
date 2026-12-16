@@ -34,22 +34,23 @@ export default function HomeScreen() {
     }
 
     setJoining(true);
-    console.log('[Home] Looking up session by join code:', code);
 
     try {
       const { data, error } = await supabase
         .from('meet_sessions')
         .select('*')
         .eq('join_code', code)
-        .single();
+        .maybeSingle();
 
-      if (error || !data) {
-        console.log('[Home] Join code not found:', code, error?.message);
+      if (error) {
+        Alert.alert('Unable to check code', 'Check your connection and try again. Your code may still be valid.');
+        return;
+      }
+      if (!data) {
         Alert.alert('Code Not Found', 'Check the code and try again.');
         return;
       }
 
-      console.log('[Home] Session found for join code:', code, 'session id:', data.id);
 
       if (new Date(data.expires_at) < new Date()) {
         console.log('[Home] Session expired:', data.expires_at);
@@ -119,7 +120,6 @@ export default function HomeScreen() {
             style={[styles.codeInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
             value={joinCodeDisplay}
             onChangeText={(text) => {
-              console.log('[Home] Join code input changed:', text.toUpperCase());
               setJoinCode(text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6));
             }}
             placeholder="A1B2C3"
