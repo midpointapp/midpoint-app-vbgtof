@@ -13,10 +13,7 @@ export async function createSessionAndSendInvite(category: string, senderLat: nu
 
   console.log('[SessionUtils] ========== CREATING SESSION ==========');
   console.log('[SessionUtils] Session ID:', sessionId);
-  console.log('[SessionUtils] Invite token:', inviteToken);
-  console.log('[SessionUtils] Join code:', joinCode);
   console.log('[SessionUtils] Category:', category);
-  console.log('[SessionUtils] Sender location:', { lat: senderLat, lng: senderLng });
 
   try {
     const { data: sessionData, error: sessionError } = await supabase
@@ -44,10 +41,9 @@ export async function createSessionAndSendInvite(category: string, senderLat: nu
     }
 
     console.log('[SessionUtils] ✅ Session created successfully');
-    console.log('[SessionUtils] ✅ Join code to share:', joinCode);
 
     const joinUrl = `https://golden-biscochitos-cff794.netlify.app/?sessionId=${encodeURIComponent(sessionId)}&token=${encodeURIComponent(inviteToken)}`;
-    const message = `I want to meet you halfway! 📍\n\nOpen this link to find our midpoint:\n${joinUrl}\n\nOr enter code in MidPoint Meet: ${joinCode}`;
+    const message = `Open MidPoint Meet and enter code ${joinCode} to meet halfway.\n\nOr tap this invite: ${joinUrl}`;
 
     const _urlObj = new URL(joinUrl);
     console.log('[SessionUtils] ✅ BUNDLE_V2 invite origin+path:', _urlObj.origin + _urlObj.pathname);
@@ -57,7 +53,6 @@ export async function createSessionAndSendInvite(category: string, senderLat: nu
       await Clipboard.setStringAsync(message);
       Alert.alert('Copied!', `Invite link copied to clipboard.\n\nCode: ${joinCode}`);
     } else {
-      console.log('[SessionUtils] Native: sharing join code via Share sheet');
       await Share.share({ message });
     }
 
